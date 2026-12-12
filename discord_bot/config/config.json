@@ -1,0 +1,156 @@
+{
+  "_aide": "Toutes les références à des salons/rôles utilisent les 'key' de structure.json.",
+
+  "serverName": "Mon Serveur RP",
+  "color": "#E63946",
+  "footer": "Mon Serveur RP • DarkRP",
+  "logoUrl": "",
+  "bannerUrl": "",
+
+  "staffRoleKeys": ["fondateur", "admin", "moderateur", "support", "staff_test"],
+  "staffSyncRoleKey": "staff",
+  "keepRoles": ["Server Booster", "Nitro Booster"],
+
+  "verification": {
+    "enabled": true,
+    "channel": "reglement",
+    "roleKey": "membre",
+    "minAccountAgeDays": 0,
+    "rules": [
+      "**1. Respect** — Aucune insulte, discrimination, harcèlement ou propos haineux, en jeu comme sur Discord.",
+      "**2. HRP / RP** — Le HRP en jeu se fait entre parenthèses `// ...` ou dans le chat OOC. Sur Discord, les salons RP sont réservés au RP.",
+      "**3. Freekill / Freepunch** — Interdits. Toute action violente doit avoir une raison RP valable.",
+      "**4. NLR (New Life Rule)** — Après ta mort tu oublies tout et tu ne retournes pas sur les lieux pendant 5 minutes.",
+      "**5. Metagaming / Powergaming** — Interdits. Pas d'infos HRP utilisées en RP, pas d'actions irréalistes.",
+      "**6. Props** — Pas de propblock, propkill, propsurf ou constructions abusives.",
+      "**7. Triche** — Toute triche, exploit ou macro = bannissement définitif.",
+      "**8. Publicité** — Interdite sans accord du staff, y compris en MP.",
+      "**9. Staff** — Les décisions du staff s'appliquent. Une contestation se fait par ticket, jamais en public.",
+      "**10. Discord** — Respecte les CGU de Discord. Pseudo et avatar corrects obligatoires."
+    ]
+  },
+
+  "welcome": {
+    "enabled": true,
+    "channel": "bienvenue",
+    "message": "Bienvenue {user} sur **{server}** ! Tu es notre **{count}ᵉ** citoyen. Lis le {rules} pour débloquer le serveur.",
+    "leaveMessage": "**{username}** a quitté la ville… 👋",
+    "dmMessage": "Salut {username} ! Bienvenue sur **{server}**. Pour jouer : lis le règlement, valide-le, puis dépose ta candidature whitelist. Bon jeu !"
+  },
+
+  "whitelist": {
+    "enabled": true,
+    "panelChannel": "whitelist",
+    "reviewChannel": "staff_candidatures",
+    "roleKey": "whitelist",
+    "removeRoleKeys": [],
+    "cooldownHours": 24,
+    "minAccountAgeDays": 7,
+    "dmResult": true,
+    "questions": [
+      { "id": "steamid", "label": "Ton SteamID ou lien de profil Steam", "style": "short", "required": true, "max": 100 },
+      { "id": "age", "label": "Ton âge (HRP)", "style": "short", "required": true, "max": 3 },
+      { "id": "perso", "label": "Nom et prénom de ton personnage", "style": "short", "required": true, "max": 60 },
+      { "id": "histoire", "label": "Histoire de ton personnage", "style": "paragraph", "required": true, "min": 150, "max": 1500 },
+      { "id": "regles", "label": "C'est quoi le NLR et le freekill ?", "style": "paragraph", "required": true, "min": 30, "max": 600 }
+    ]
+  },
+
+  "tickets": {
+    "enabled": true,
+    "panelChannel": "ouvrir_ticket",
+    "categoryKey": "cat_tickets",
+    "transcriptChannel": "logs_tickets",
+    "maxOpenPerUser": 2,
+    "pingStaffOnOpen": true,
+    "types": [
+      { "id": "support", "label": "Aide / Question", "emoji": "🎧", "description": "Une question, un souci en jeu ou sur Discord", "roleKeys": ["support", "moderateur", "admin"] },
+      { "id": "plainte", "label": "Plainte joueur", "emoji": "🚨", "description": "Signaler un joueur (preuves obligatoires)", "roleKeys": ["moderateur", "admin"] },
+      { "id": "contestation", "label": "Contester une sanction", "emoji": "⚖️", "description": "Ban, kick, warn… que tu trouves injuste", "roleKeys": ["admin"] },
+      { "id": "remboursement", "label": "Remboursement", "emoji": "💰", "description": "Perte d'argent / d'items suite à un bug", "roleKeys": ["admin"] },
+      { "id": "boutique", "label": "Boutique / VIP", "emoji": "💎", "description": "Achat, grade VIP, problème de paiement", "roleKeys": ["fondateur"] },
+      { "id": "partenariat", "label": "Partenariat", "emoji": "🤝", "description": "Proposer un partenariat", "roleKeys": ["fondateur", "admin"] },
+      { "id": "recrutement", "label": "Candidature staff", "emoji": "🛡️", "description": "Postuler pour rejoindre l'équipe", "roleKeys": ["fondateur", "admin"] }
+    ]
+  },
+
+  "levels": {
+    "enabled": true,
+    "xpMin": 15,
+    "xpMax": 25,
+    "cooldownSeconds": 60,
+    "voiceXpPerMinute": 4,
+    "announceChannel": "commandes",
+    "ignoredChannels": ["commandes"],
+    "stackRewards": false,
+    "rewards": { "5": "niv5", "10": "niv10", "20": "niv20", "35": "niv35", "50": "niv50" }
+  },
+
+  "automod": {
+    "enabled": true,
+    "antiInvite": true,
+    "antiLinks": false,
+    "allowedLinkChannels": ["medias"],
+    "maxMentions": 5,
+    "maxCapsPercent": 75,
+    "capsMinLength": 15,
+    "bannedWords": [],
+    "antiSpam": { "enabled": true, "maxMessages": 6, "intervalSeconds": 5, "timeoutMinutes": 5 },
+    "exemptRoleKeys": ["fondateur", "admin", "moderateur", "support", "partenaire"]
+  },
+
+  "warns": {
+    "dmUser": true,
+    "thresholds": [
+      { "count": 3, "action": "timeout", "minutes": 60 },
+      { "count": 5, "action": "timeout", "minutes": 1440 },
+      { "count": 7, "action": "kick" },
+      { "count": 10, "action": "ban" }
+    ]
+  },
+
+  "selfRoles": {
+    "channel": "roles",
+    "roles": [
+      { "roleKey": "notif_annonces", "label": "Annonces", "emoji": "📢", "description": "Les annonces importantes" },
+      { "roleKey": "notif_events", "label": "Événements", "emoji": "🎉", "description": "Les events RP et communautaires" },
+      { "roleKey": "notif_maj", "label": "Mises à jour", "emoji": "🔄", "description": "Les changelogs du serveur" },
+      { "roleKey": "notif_giveaways", "label": "Giveaways", "emoji": "🎁", "description": "Les concours" },
+      { "roleKey": "notif_recrutement", "label": "Recrutements", "emoji": "🛡️", "description": "Ouverture des recrutements staff" }
+    ]
+  },
+
+  "suggestions": { "enabled": true, "channel": "suggestions", "createThread": true },
+
+  "tempVoice": { "enabled": true, "triggerChannel": "creer_vocal", "categoryKey": "cat_vocaux", "nameFormat": "🔊 Vocal de {username}", "userLimit": 0 },
+
+  "stats": { "enabled": true, "membersChannel": "stat_membres", "playersChannel": "stat_joueurs", "intervalMinutes": 10,
+    "membersFormat": "👥 Membres : {count}", "playersFormat": "🎮 En jeu : {players}/{max}", "offlineFormat": "🔴 Serveur hors ligne" },
+
+  "gmod": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 27015,
+    "displayAddress": "127.0.0.1:27015",
+    "statusChannel": "connexion",
+    "refreshSeconds": 120,
+    "joinUrl": "",
+    "collectionUrl": "",
+    "websiteUrl": ""
+  },
+
+  "giveaways": { "channel": "giveaways", "pingRoleKey": "notif_giveaways" },
+
+  "announcements": {
+    "pingRoles": { "annonces": "notif_annonces", "evenements": "notif_events", "mises_a_jour": "notif_maj", "giveaways": "notif_giveaways" }
+  },
+
+  "logs": {
+    "moderation": "logs_moderation",
+    "messages": "logs_messages",
+    "members": "logs_membres",
+    "voice": "logs_vocaux",
+    "tickets": "logs_tickets",
+    "server": "logs_serveur"
+  }
+}

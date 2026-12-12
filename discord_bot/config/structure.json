@@ -1,0 +1,198 @@
+{
+  "_aide": "Structure complète du serveur. Chaque rôle/salon a une 'key' (identifiant fixe utilisé par le bot) et un 'name' (affiché, modifiable librement). 'aliases' = anciens noms à reprendre sur ton serveur actuel au lieu de créer un doublon. Les 'presets' sont des jeux de permissions réutilisables.",
+
+  "roles": [
+    { "key": "fondateur", "name": "👑 Fondateur", "color": "#E63946", "hoist": true, "permissions": ["Administrator"] },
+    { "key": "admin", "name": "🛡️ Administrateur", "color": "#F77F00", "hoist": true, "aliases": ["admin", "administrateur"],
+      "permissions": ["ManageGuild", "ManageChannels", "ManageRoles", "ManageMessages", "ManageNicknames", "ManageWebhooks", "ManageEmojisAndStickers", "ManageEvents", "ManageThreads", "BanMembers", "KickMembers", "ModerateMembers", "ViewAuditLog", "MentionEveryone", "MoveMembers", "MuteMembers", "DeafenMembers"] },
+    { "key": "moderateur", "name": "⚔️ Modérateur", "color": "#FCBF49", "hoist": true, "aliases": ["modo", "modérateur", "moderateur"],
+      "permissions": ["KickMembers", "ModerateMembers", "ManageMessages", "ManageNicknames", "ManageThreads", "ViewAuditLog", "MoveMembers", "MuteMembers"] },
+    { "key": "support", "name": "🎧 Support", "color": "#4CC9F0", "hoist": true, "aliases": ["support", "helper"],
+      "permissions": ["ManageMessages", "MoveMembers"] },
+    { "key": "staff_test", "name": "🧪 Staff en test", "color": "#90E0EF", "hoist": true, "aliases": ["staff test", "test staff"], "permissions": [] },
+    { "key": "staff", "name": "🔰 Staff", "color": "#ADB5BD", "hoist": false, "aliases": ["staff", "équipe"], "permissions": [] },
+    { "key": "bots", "name": "🤖 Bots", "color": "#5865F2", "hoist": true, "aliases": ["bot", "bots"], "permissions": [] },
+
+    { "key": "partenaire", "name": "🤝 Partenaire", "color": "#C77DFF", "hoist": true, "permissions": [] },
+    { "key": "createur", "name": "🎬 Créateur de contenu", "color": "#FF4D6D", "hoist": true, "aliases": ["streamer", "créateur"], "permissions": [] },
+    { "key": "vip", "name": "💎 VIP", "color": "#00F5D4", "hoist": true, "aliases": ["vip", "donateur"], "permissions": [] },
+
+    { "key": "niv50", "name": "🌟 Légende (niv. 50)", "color": "#FFD60A", "permissions": [] },
+    { "key": "niv35", "name": "🏆 Vétéran (niv. 35)", "color": "#FFC300", "permissions": [] },
+    { "key": "niv20", "name": "🥇 Habitué (niv. 20)", "color": "#E9C46A", "permissions": [] },
+    { "key": "niv10", "name": "🥈 Actif (niv. 10)", "color": "#C0C0C0", "permissions": [] },
+    { "key": "niv5", "name": "🥉 Nouveau visage (niv. 5)", "color": "#CD7F32", "permissions": [] },
+
+    { "key": "whitelist", "name": "✅ Whitelisté", "color": "#2DC653", "hoist": false, "aliases": ["whitelist", "whitelisté", "wl"], "permissions": [] },
+    { "key": "membre", "name": "🌸 Citoyen", "color": "#FFAFCC", "hoist": false, "aliases": ["membre", "citoyen", "vérifié", "verifie"], "permissions": [] },
+
+    { "key": "notif_annonces", "name": "🔔 Annonces", "permissions": [] },
+    { "key": "notif_events", "name": "🔔 Événements", "permissions": [] },
+    { "key": "notif_maj", "name": "🔔 Mises à jour", "permissions": [] },
+    { "key": "notif_giveaways", "name": "🔔 Giveaways", "permissions": [] },
+    { "key": "notif_recrutement", "name": "🔔 Recrutements", "permissions": [] }
+  ],
+
+  "presets": {
+    "_aide": "Chaque preset = liste de règles. 'role' vaut '@everyone' ou la key d'un rôle.",
+
+    "accueil": [
+      { "role": "@everyone", "allow": ["ViewChannel", "ReadMessageHistory"], "deny": ["SendMessages", "AddReactions", "CreatePublicThreads", "CreatePrivateThreads"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles"] }
+    ],
+    "lecture_membres": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "membre", "allow": ["ViewChannel", "ReadMessageHistory", "AddReactions"], "deny": ["SendMessages", "CreatePublicThreads", "CreatePrivateThreads"] },
+      { "role": "admin", "allow": ["ViewChannel", "SendMessages", "MentionEveryone"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles"] }
+    ],
+    "membres": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "membre", "allow": ["ViewChannel", "SendMessages", "ReadMessageHistory", "AddReactions", "AttachFiles", "EmbedLinks", "UseExternalEmojis"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles"] }
+    ],
+    "membres_vocal": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "membre", "allow": ["ViewChannel", "Connect", "Speak", "Stream", "UseVAD"] },
+      { "role": "bots", "allow": ["ViewChannel", "Connect", "MoveMembers", "ManageChannels"] }
+    ],
+    "rp": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "whitelist", "allow": ["ViewChannel", "SendMessages", "ReadMessageHistory", "AddReactions", "AttachFiles", "EmbedLinks"] },
+      { "role": "staff", "allow": ["ViewChannel", "SendMessages", "ReadMessageHistory"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles"] }
+    ],
+    "rp_vocal": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "whitelist", "allow": ["ViewChannel", "Connect", "Speak", "Stream", "UseVAD"] },
+      { "role": "staff", "allow": ["ViewChannel", "Connect", "Speak"] }
+    ],
+    "panneau_membres": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "membre", "allow": ["ViewChannel", "ReadMessageHistory"], "deny": ["SendMessages", "AddReactions", "CreatePublicThreads", "CreatePrivateThreads"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles"] }
+    ],
+    "stats": [
+      { "role": "@everyone", "allow": ["ViewChannel"], "deny": ["Connect"] },
+      { "role": "bots", "allow": ["ViewChannel", "Connect", "ManageChannels"] }
+    ],
+    "staff": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "staff", "allow": ["ViewChannel", "SendMessages", "ReadMessageHistory", "AddReactions", "AttachFiles", "EmbedLinks"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles", "ManageChannels"] }
+    ],
+    "staff_vocal": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "staff", "allow": ["ViewChannel", "Connect", "Speak", "Stream", "UseVAD"] }
+    ],
+    "tickets": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "staff", "allow": ["ViewChannel", "SendMessages", "ReadMessageHistory", "AttachFiles", "EmbedLinks"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "ManageChannels", "ManageRoles", "EmbedLinks", "AttachFiles", "ReadMessageHistory"] }
+    ],
+    "logs": [
+      { "role": "@everyone", "deny": ["ViewChannel"] },
+      { "role": "admin", "allow": ["ViewChannel", "ReadMessageHistory"], "deny": ["SendMessages"] },
+      { "role": "moderateur", "allow": ["ViewChannel", "ReadMessageHistory"], "deny": ["SendMessages"] },
+      { "role": "bots", "allow": ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles"] }
+    ]
+  },
+
+  "categories": [
+    {
+      "key": "cat_infos", "name": "📌 INFORMATIONS", "permissions": "lecture_membres",
+      "channels": [
+        { "key": "reglement", "name": "📜・règlement", "type": "text", "permissions": "accueil", "aliases": ["règlement", "reglement", "rules", "règles"], "topic": "Lis le règlement puis clique sur le bouton en bas pour accéder au serveur." },
+        { "key": "bienvenue", "name": "👋・bienvenue", "type": "text", "permissions": "accueil", "aliases": ["bienvenue", "welcome", "arrivées"], "topic": "Les nouveaux citoyens débarquent ici." },
+        { "key": "annonces", "name": "📢・annonces", "type": "announcement", "aliases": ["annonces", "annonce", "news"], "topic": "Annonces officielles du serveur." },
+        { "key": "mises_a_jour", "name": "🔄・mises-à-jour", "type": "announcement", "aliases": ["mises-à-jour", "maj", "update", "changelog"], "topic": "Changelog du serveur (addons, maps, règles)." },
+        { "key": "evenements", "name": "🎉・événements", "type": "text", "aliases": ["événements", "events", "event"], "topic": "Les événements RP et communautaires à venir." },
+        { "key": "giveaways", "name": "🎁・giveaways", "type": "text", "aliases": ["giveaway", "giveaways", "concours"], "topic": "Participe aux concours en cliquant sur 🎉." },
+        { "key": "roles", "name": "🎭・rôles", "type": "text", "permissions": "panneau_membres", "aliases": ["rôles", "roles", "autoroles"], "topic": "Choisis les notifications que tu veux recevoir." },
+        { "key": "partenariats", "name": "🤝・partenariats", "type": "text", "aliases": ["partenariats", "partenaires"], "topic": "Nos partenaires." }
+      ]
+    },
+    {
+      "key": "cat_stats", "name": "📊 STATISTIQUES", "permissions": "stats",
+      "channels": [
+        { "key": "stat_membres", "name": "👥 Membres : …", "type": "voice", "permissions": "stats" },
+        { "key": "stat_joueurs", "name": "🎮 En jeu : …", "type": "voice", "permissions": "stats" }
+      ]
+    },
+    {
+      "key": "cat_serveur", "name": "🏙️ SERVEUR GMOD", "permissions": "membres",
+      "channels": [
+        { "key": "connexion", "name": "🔌・connexion", "type": "text", "permissions": "panneau_membres", "aliases": ["ip", "connexion", "serveur", "statut"], "topic": "IP du serveur et statut en direct." },
+        { "key": "whitelist", "name": "📝・whitelist", "type": "text", "permissions": "panneau_membres", "aliases": ["whitelist", "candidature", "candidatures"], "topic": "Dépose ta candidature pour jouer sur le serveur." },
+        { "key": "suggestions", "name": "💡・suggestions", "type": "text", "aliases": ["suggestions", "suggestion", "idées"], "topic": "Utilise /suggestion pour proposer une idée.", "slowmode": 60 },
+        { "key": "bugs", "name": "🐞・signaler-un-bug", "type": "text", "aliases": ["bugs", "bug", "signaler-un-bug"], "topic": "Décris le bug, la map, l'heure et ajoute une capture." },
+        { "key": "sondages", "name": "🗳️・sondages", "type": "text", "permissions": "lecture_membres", "aliases": ["sondages", "sondage", "votes"] }
+      ]
+    },
+    {
+      "key": "cat_communaute", "name": "💬 COMMUNAUTÉ", "permissions": "membres",
+      "channels": [
+        { "key": "general", "name": "💬・général", "type": "text", "aliases": ["général", "general", "discussion", "chat"], "topic": "Discussion libre (HRP). Reste respectueux." },
+        { "key": "medias", "name": "📸・médias", "type": "text", "aliases": ["médias", "medias", "screens", "screenshots", "photos"], "topic": "Tes plus beaux screens et clips." },
+        { "key": "memes", "name": "😂・memes", "type": "text", "aliases": ["memes", "meme", "humour"] },
+        { "key": "commandes", "name": "🤖・commandes", "type": "text", "aliases": ["commandes", "bot", "bots", "commandes-bot"], "topic": "/rang, /classement… c'est ici." },
+        { "key": "recherche_groupe", "name": "🤝・recherche-de-groupe", "type": "text", "aliases": ["recherche-de-groupe", "lfg", "recrutement"], "topic": "Cherche des partenaires de jeu, une orga, un gang…" }
+      ]
+    },
+    {
+      "key": "cat_rp", "name": "🎭 ROLEPLAY", "permissions": "rp",
+      "channels": [
+        { "key": "journal_rp", "name": "📰・journal-de-la-ville", "type": "text", "aliases": ["journal", "journal-rp", "presse"], "topic": "Le journal RP : articles, faits divers, interviews." },
+        { "key": "annonces_rp", "name": "📣・annonces-rp", "type": "text", "aliases": ["annonces-rp", "pub-rp"], "topic": "Annonces IN-RP (entreprises, gouvernement…)." },
+        { "key": "entreprises", "name": "🏢・entreprises", "type": "text", "aliases": ["entreprises", "metiers", "métiers", "jobs"], "topic": "Présentation et recrutement des entreprises RP." },
+        { "key": "organisations", "name": "🕶️・organisations", "type": "text", "aliases": ["organisations", "orga", "gangs", "illégal"], "topic": "Présentation des organisations / gangs." },
+        { "key": "histoires", "name": "📖・histoires-de-perso", "type": "text", "aliases": ["background", "histoires", "lore"], "topic": "Le background de ton personnage." },
+        { "key": "vocal_rp", "name": "🎙️ Briefing RP", "type": "voice", "permissions": "rp_vocal" }
+      ]
+    },
+    {
+      "key": "cat_support", "name": "🎫 SUPPORT", "permissions": "membres",
+      "channels": [
+        { "key": "ouvrir_ticket", "name": "🎫・ouvrir-un-ticket", "type": "text", "permissions": "panneau_membres", "aliases": ["ticket", "tickets", "ouvrir-un-ticket", "support"], "topic": "Choisis le type de ticket dans le menu." },
+        { "key": "faq", "name": "❓・faq", "type": "text", "permissions": "lecture_membres", "aliases": ["faq", "aide", "questions"] },
+        { "key": "attente_support", "name": "⏳ Attente support", "type": "voice", "permissions": "membres_vocal", "aliases": ["attente support", "salle d'attente"] }
+      ]
+    },
+    {
+      "key": "cat_tickets", "name": "📂 TICKETS", "permissions": "tickets",
+      "channels": []
+    },
+    {
+      "key": "cat_vocaux", "name": "🔊 VOCAUX", "permissions": "membres_vocal",
+      "channels": [
+        { "key": "creer_vocal", "name": "➕ Créer ton vocal", "type": "voice", "aliases": ["créer un vocal", "creer un vocal"] },
+        { "key": "vocal_general", "name": "🔊 Général", "type": "voice", "aliases": ["général", "general", "vocal"] },
+        { "key": "vocal_jeu1", "name": "🎮 En jeu #1", "type": "voice", "userLimit": 10 },
+        { "key": "vocal_jeu2", "name": "🎮 En jeu #2", "type": "voice", "userLimit": 10 },
+        { "key": "vocal_musique", "name": "🎵 Musique", "type": "voice" },
+        { "key": "afk", "name": "💤 AFK", "type": "voice", "aliases": ["afk"] }
+      ]
+    },
+    {
+      "key": "cat_staff", "name": "🛡️ STAFF", "permissions": "staff",
+      "channels": [
+        { "key": "staff_annonces", "name": "📌・annonces-staff", "type": "text", "aliases": ["annonces-staff"] },
+        { "key": "staff_general", "name": "💬・staff-général", "type": "text", "aliases": ["staff", "staff-général", "staff-general"] },
+        { "key": "staff_candidatures", "name": "📋・candidatures-whitelist", "type": "text", "aliases": ["candidatures-whitelist", "wl-staff"], "topic": "Les candidatures whitelist arrivent ici. Accepter / refuser avec les boutons." },
+        { "key": "staff_sanctions", "name": "⚖️・sanctions-ig", "type": "text", "aliases": ["sanctions", "sanctions-ig"], "topic": "Suivi des sanctions en jeu." },
+        { "key": "staff_reunion", "name": "🔊 Réunion staff", "type": "voice", "permissions": "staff_vocal", "aliases": ["réunion staff", "staff"] }
+      ]
+    },
+    {
+      "key": "cat_logs", "name": "📁 LOGS", "permissions": "logs",
+      "channels": [
+        { "key": "logs_moderation", "name": "📁・logs-modération", "type": "text", "aliases": ["logs-modération", "logs-moderation", "mod-logs"] },
+        { "key": "logs_messages", "name": "📁・logs-messages", "type": "text", "aliases": ["logs-messages"] },
+        { "key": "logs_membres", "name": "📁・logs-membres", "type": "text", "aliases": ["logs-membres", "logs-arrivées"] },
+        { "key": "logs_vocaux", "name": "📁・logs-vocaux", "type": "text", "aliases": ["logs-vocaux", "logs-vocal"] },
+        { "key": "logs_tickets", "name": "📁・logs-tickets", "type": "text", "aliases": ["logs-tickets", "transcripts"] },
+        { "key": "logs_serveur", "name": "📁・logs-serveur", "type": "text", "aliases": ["logs-serveur", "logs"] }
+      ]
+    }
+  ]
+}

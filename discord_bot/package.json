@@ -1,0 +1,21 @@
+{
+  "name": "bot-discord-rp",
+  "version": "1.0.0",
+  "description": "Bot tout-en-un pour serveur Discord RP (Garry's Mod / DarkRP)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js",
+    "check": "node src/check.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18.17"
+  }
+}
