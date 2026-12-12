@@ -130,7 +130,11 @@ async function onButton(interaction) {
     return interaction.reply({ embeds: [util.embed({ description: '🔒 Fermer ce ticket ? Un transcript sera sauvegardé.' })], components: [row] });
   }
 
-  if (action === 'keep') return interaction.message.delete().catch(() => {});
+  if (action === 'keep') {
+    if (!util.isStaff(interaction.member) && interaction.user.id !== ticket.ownerId) return util.fail(interaction, 'Tu ne peux pas faire ça.');
+    await interaction.deferUpdate();
+    return interaction.message.delete().catch(() => {});
+  }
 
   if (action === 'confirm') {
     if (!util.isStaff(interaction.member) && interaction.user.id !== ticket.ownerId) return util.fail(interaction, 'Tu ne peux pas fermer ce ticket.');
@@ -220,8 +224,9 @@ async function execute(interaction) {
     return interaction.reply({ embeds: [util.embed({ description: `➖ ${user} a été retiré du ticket.`, color: util.COLORS.warn })] });
   }
   if (sub === 'renommer') {
-    await interaction.channel.setName(interaction.options.getString('nom'));
-    return util.ok(interaction, 'Ticket renommé (Discord limite à 2 renommages / 10 min).');
+    // Discord limite à 2 renommages / 10 min : on répond tout de suite, le renommage peut attendre.
+    await util.ok(interaction, 'Renommage demandé (Discord limite à 2 renommages par 10 min, ça peut prendre un moment).');
+    return interaction.channel.setName(interaction.options.getString('nom')).catch(() => {});
   }
   await interaction.reply({ embeds: [util.embed({ description: '🔒 Fermeture dans 5 secondes…' })] });
   return closeTicket(interaction.channel, interaction.user, interaction.options.getString('raison'));

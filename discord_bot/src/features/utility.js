@@ -23,6 +23,7 @@ async function execAide(i) {
 const profil = new SlashCommandBuilder().setName('profil').setDescription('Infos sur un membre')
   .addUserOption((o) => o.setName('membre').setDescription('Membre'));
 async function execProfil(i) {
+  if (i.options.getUser('membre') && !i.options.getMember('membre')) return util.fail(i, 'Ce membre n\'est plus sur le serveur.');
   const member = i.options.getMember('membre') || i.member;
   const u = member.user;
   const store = db.get();

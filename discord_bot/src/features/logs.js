@@ -99,14 +99,15 @@ async function onVoice(client, before, after) {
 }
 
 async function onBan(client, ban) {
-  // Bans faits sans le bot (clic droit → bannir) : on récupère l'auteur dans le journal d'audit.
+  // Bans faits sans le bot (clic droit → bannir) : ceux du bot sont déjà loggés par /ban.
+  if (require('./moderation').botBans.has(ban.user.id)) return null;
   let by = '';
+  await new Promise((r) => setTimeout(r, 1500)); // le journal d'audit est parfois écrit après l'événement
   try {
-    const audit = await ban.guild.fetchAuditLogs({ type: AuditLogEvent.MemberBanAdd, limit: 1 });
-    const entry = audit.entries.first();
-    if (entry && entry.target?.id === ban.user.id && entry.executorId !== client.user.id) by = `\nPar <@${entry.executorId}>${entry.reason ? ` — ${entry.reason}` : ''}`;
-    else return null; // déjà loggé par /ban
-  } catch { /* pas la permission de lire l'audit */ }
+    const audit = await ban.guild.fetchAuditLogs({ type: AuditLogEvent.MemberBanAdd, limit: 5 });
+    const entry = audit.entries.find((e) => e.target?.id === ban.user.id);
+    if (entry) by = `\nPar <@${entry.executorId}>${entry.reason ? ` — ${entry.reason}` : ''}`;
+  } catch { /* pas la permission de lire le journal d'audit */ }
   return log(ban.guild, 'moderation', { title: '🔨 Bannissement (manuel)', description: `${ban.user.tag} (${ban.user.id})${by}`, color: C.error });
 }
 

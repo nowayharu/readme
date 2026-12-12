@@ -73,6 +73,7 @@ async function onApply(interaction) {
 
 async function onForm(interaction) {
   const guild = interaction.guild;
+  if (db.get().applications[interaction.user.id]?.status === 'pending') return util.fail(interaction, 'Ta candidature est déjà en cours d\'examen.');
   const review = util.channel(guild, WL.reviewChannel);
   if (!review?.isTextBased()) return util.fail(interaction, 'Le salon de candidatures du staff est introuvable : préviens un admin.');
   const answers = {};
@@ -141,11 +142,22 @@ async function closeReview(message, staffUser, accepted, reason) {
   await message.edit({ embeds: [e], components: [reviewButtons(uid, true)] });
 }
 
+/** La candidature est-elle toujours en attente (et est-ce bien ce message) ? Sinon : message d'erreur. */
+function staleReview(userId, message) {
+  const app = db.get().applications[userId];
+  if (!app || app.status !== 'pending' || (message && app.messageId !== message.id)) {
+    return `Candidature déjà traitée${app?.decidedBy ? ` par <@${app.decidedBy}>` : ''}.`;
+  }
+  return null;
+}
+
 async function onButton(interaction) {
   const [, action, userId] = interaction.customId.split(':');
   if (action === 'apply') return onApply(interaction);
   if (action === 'status') return onStatus(interaction);
   if (!util.isStaff(interaction.member)) return util.fail(interaction, 'Réservé au staff.');
+  const stale = staleReview(userId, interaction.message);
+  if (stale) return util.fail(interaction, stale);
 
   if (action === 'accept') {
     await interaction.deferUpdate();
@@ -168,6 +180,8 @@ async function onModal(interaction) {
   if (kind === 'form') return onForm(interaction);
   if (kind === 'refusal') {
     if (!util.isStaff(interaction.member)) return util.fail(interaction, 'Réservé au staff.');
+    const stale = staleReview(userId, interaction.message);
+    if (stale) return util.fail(interaction, stale);
     const reason = interaction.fields.getTextInputValue('raison');
     await interaction.deferUpdate();
     await decide(interaction.guild, userId, interaction.user, false, reason);
@@ -192,6 +206,7 @@ const data = new SlashCommandBuilder()
 
 async function execute(interaction) {
   if (!util.isStaff(interaction.member)) return util.fail(interaction, 'Réservé au staff.');
+  await interaction.deferReply({ flags: 64 });
   const sub = interaction.options.getSubcommand();
   const user = interaction.options.getUser('membre');
   const store = db.get();
@@ -222,7 +237,7 @@ async function execute(interaction) {
     ...(app.reason ? [{ name: 'Raison', value: util.truncate(app.reason, 1024) }] : []),
     ...Object.entries(app.answers || {}).map(([k, v]) => ({ name: k, value: util.truncate(v, 1024) })),
   );
-  return interaction.reply({ embeds: [e], flags: 64 });
+  return interaction.editReply({ embeds: [e] });
 }
 
 module.exports = {

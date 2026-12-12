@@ -25,6 +25,7 @@ async function buildRolesPanel() {
 }
 
 async function onRolesPick(interaction) {
+  await interaction.deferReply({ flags: 64 });
   const chosen = new Set(interaction.values);
   const added = [];
   const removed = [];
@@ -40,6 +41,11 @@ async function onRolesPick(interaction) {
   if (added.length) lines.push(`➕ ${added.join(' ')}`);
   if (removed.length) lines.push(`➖ ${removed.join(' ')}`);
   return util.ok(interaction, lines.length ? `Notifications mises à jour :\n${lines.join('\n')}` : 'Rien n\'a changé.');
+}
+
+/** Le membre peut-il lui-même écrire dans ce salon ? (évite de faire parler le bot là où il n'a pas accès) */
+function canPostIn(member, ch) {
+  return ch?.permissionsFor(member)?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]);
 }
 
 // ===========================================================================
@@ -126,6 +132,7 @@ const annonceCmd = new SlashCommandBuilder().setName('annonce').setDescription('
 const pendingAnnonces = new Map();
 
 async function execAnnonce(i) {
+  if (!canPostIn(i.member, i.options.getChannel('salon'))) return util.fail(i, 'Tu n\'as pas le droit d\'écrire dans ce salon.');
   const token = Math.random().toString(36).slice(2, 10);
   pendingAnnonces.set(token, {
     channelId: i.options.getChannel('salon').id,
@@ -184,6 +191,7 @@ const sondageCmd = new SlashCommandBuilder().setName('sondage').setDescription('
 
 async function execSondage(i) {
   const ch = i.options.getChannel('salon') || util.channel(i.guild, 'sondages') || i.channel;
+  if (!canPostIn(i.member, ch)) return util.fail(i, `Tu n'as pas le droit d'écrire dans ${ch}.`);
   const answers = (i.options.getString('choix') || 'Oui|Non').split('|').map((s) => s.trim()).filter(Boolean).slice(0, 10);
   if (answers.length < 2) return util.fail(i, 'Il faut au moins 2 choix.');
   const ms = util.parseDuration(i.options.getString('duree') || '1j');
@@ -202,6 +210,7 @@ const direCmd = new SlashCommandBuilder().setName('dire').setDescription('Faire 
 
 async function execDire(i) {
   const ch = i.options.getChannel('salon') || i.channel;
+  if (!canPostIn(i.member, ch)) return util.fail(i, `Tu n'as pas le droit d'écrire dans ${ch}.`);
   await ch.send({ content: i.options.getString('message').replace(/\\n/g, '\n'), allowedMentions: { parse: [] } });
   await log(i.guild, 'server', { description: `🗣️ ${i.user} a utilisé /dire dans ${ch}`, color: util.COLORS.info });
   return util.ok(i, 'Envoyé.');
@@ -265,6 +274,7 @@ async function execGiveaway(i) {
     const ms = util.parseDuration(i.options.getString('duree'));
     if (!ms || ms < 60000) return util.fail(i, 'Durée invalide (minimum 1 minute). Ex : `30m`, `2h`, `3j`.');
     const ch = i.options.getChannel('salon') || util.channel(i.guild, cfg.giveaways.channel) || i.channel;
+    if (!canPostIn(i.member, ch)) return util.fail(i, `Tu n'as pas le droit d'écrire dans ${ch}.`);
     const g = { channelId: ch.id, prize: i.options.getString('lot'), winners: i.options.getInteger('gagnants') || 1, endsAt: Date.now() + ms, hostId: i.user.id, entrants: [], ended: false, requiredRoleId: i.options.getRole('role_requis')?.id || null };
     const ping = util.role(i.guild, cfg.giveaways.pingRoleKey);
     const msg = await ch.send({ content: ping ? `${ping}` : undefined, embeds: [gwEmbed(g)], components: gwRow(g), allowedMentions: { roles: ping ? [ping.id] : [] } });
@@ -302,7 +312,7 @@ function giveawayLoop(client) {
     for (const [id, g] of Object.entries(db.get().giveaways)) {
       if (!g.ended && g.endsAt <= Date.now()) endGiveaway(client, id).catch((e) => console.error('[giveaway]', e));
       // Nettoyage des vieux giveaways (30 jours après la fin)
-      if (g.ended && Date.now() - g.endsAt > 30 * 864e5) delete db.get().giveaways[id];
+      if (g.ended && Date.now() - g.endsAt > 30 * 864e5) { delete db.get().giveaways[id]; db.save(); }
     }
   }, 15000);
 }

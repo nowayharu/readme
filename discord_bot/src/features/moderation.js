@@ -5,6 +5,9 @@ const db = require('../lib/db');
 const { log } = require('../lib/logger');
 
 const MAX_TIMEOUT = 28 * 864e5; // limite Discord
+// Bans faits par le bot (déjà loggés) : le log des bans « manuels » les ignore.
+const botBans = new Set();
+function markBotBan(id) { botBans.add(id); setTimeout(() => botBans.delete(id), 60000).unref(); }
 
 function addCase(type, target, mod, reason, extra = {}) {
   const store = db.get();
@@ -62,6 +65,7 @@ async function applyThreshold(guild, member, count, botUser) {
     }
     if (step.action === 'ban') {
       await dm(member.user, guild, `Tu as été banni : ${reason}`);
+      markBotBan(member.id);
       await member.ban({ reason });
       await modLog(guild, addCase('ban', member.user, botUser, reason), member.user, botUser);
       return '🔨 Banni';
@@ -102,6 +106,7 @@ async (i) => {
   if (err) return util.fail(i, err);
   const reason = i.options.getString('raison') || 'Aucune raison';
   await dm(user, i.guild, `Tu as été banni. Raison : ${reason}`);
+  markBotBan(user.id);
   await i.guild.members.ban(user.id, { reason: `${reason} (par ${i.user.tag})`, deleteMessageSeconds: (i.options.getInteger('supprimer_messages') || 0) * 86400 });
   const c = addCase('ban', user, i.user, reason);
   await modLog(i.guild, c, user, i.user);
@@ -183,6 +188,7 @@ async (i) => {
   const user = i.options.getUser('membre');
   const err = hierarchyError(i, i.options.getMember('membre'));
   if (err && !err.startsWith('Le rôle du bot')) return util.fail(i, err);
+  await i.deferReply({ flags: 64 });
   const { warn: w, count, auto } = await warn(i.guild, user, i.user, i.options.getString('raison'));
   return util.ok(i, `${user} a reçu l'avertissement #${w.id} (${count} au total).${auto ? `\n${auto}` : ''}`);
 });
@@ -242,22 +248,45 @@ cmd(new SlashCommandBuilder().setName('lock').setDescription('Verrouiller le sal
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
   .addStringOption(reasonOpt),
 async (i) => {
+  const store = db.get();
+  store.locks ||= {};
+  if (store.locks[i.channelId]) return util.fail(i, 'Ce salon est déjà verrouillé. Utilise /unlock.');
+  await i.deferReply();
+  // On mémorise l'état exact de « Envoyer des messages » pour le restaurer tel quel au /unlock.
+  const saved = {};
   const targets = [i.guild.roles.everyone, util.role(i.guild, 'membre'), util.role(i.guild, 'whitelist')].filter(Boolean);
   for (const r of targets) {
-    if (i.channel.permissionOverwrites.cache.has(r.id) || r.id === i.guild.id) await i.channel.permissionOverwrites.edit(r, { SendMessages: false });
+    const ow = i.channel.permissionOverwrites.cache.get(r.id);
+    if (!ow && r.id !== i.guild.id) continue;
+    saved[r.id] = !ow ? 'none' : ow.allow.has(PermissionFlagsBits.SendMessages) ? 'allow' : ow.deny.has(PermissionFlagsBits.SendMessages) ? 'deny' : 'inherit';
+    await i.channel.permissionOverwrites.edit(r, { SendMessages: false });
   }
-  await i.reply({ embeds: [util.embed({ description: `🔒 Salon verrouillé.${i.options.getString('raison') ? ` Raison : ${i.options.getString('raison')}` : ''}`, color: util.COLORS.warn })] });
+  store.locks[i.channelId] = saved;
+  db.save();
+  await i.editReply({ embeds: [util.embed({ description: `🔒 Salon verrouillé.${i.options.getString('raison') ? ` Raison : ${i.options.getString('raison')}` : ''}`, color: util.COLORS.warn })] });
   return log(i.guild, 'moderation', { title: '🔒 Salon verrouillé', description: `${i.channel} par ${i.user}` });
 });
 
 cmd(new SlashCommandBuilder().setName('unlock').setDescription('Déverrouiller le salon')
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
 async (i) => {
-  const targets = [i.guild.roles.everyone, util.role(i.guild, 'membre'), util.role(i.guild, 'whitelist')].filter(Boolean);
-  for (const r of targets) {
-    if (i.channel.permissionOverwrites.cache.has(r.id)) await i.channel.permissionOverwrites.edit(r, { SendMessages: null });
+  const store = db.get();
+  const saved = store.locks?.[i.channelId];
+  if (!saved) return util.fail(i, 'Ce salon n\'a pas été verrouillé avec /lock.');
+  await i.deferReply();
+  for (const [roleId, state] of Object.entries(saved)) {
+    if (state === 'none') {
+      const ow = i.channel.permissionOverwrites.cache.get(roleId);
+      // L'overwrite n'existait pas avant : on le retire s'il ne contient plus que notre verrou.
+      if (ow && ow.allow.bitfield === 0n && ow.deny.bitfield === PermissionFlagsBits.SendMessages) await i.channel.permissionOverwrites.delete(roleId);
+      else if (ow) await i.channel.permissionOverwrites.edit(roleId, { SendMessages: null });
+    } else {
+      await i.channel.permissionOverwrites.edit(roleId, { SendMessages: { allow: true, deny: false, inherit: null }[state] });
+    }
   }
-  await i.reply({ embeds: [util.embed({ description: '🔓 Salon déverrouillé.', color: util.COLORS.ok })] });
+  delete store.locks[i.channelId];
+  db.save();
+  await i.editReply({ embeds: [util.embed({ description: '🔓 Salon déverrouillé.', color: util.COLORS.ok })] });
   return log(i.guild, 'moderation', { title: '🔓 Salon déverrouillé', description: `${i.channel} par ${i.user}` });
 });
 
@@ -270,4 +299,4 @@ async (i) => {
   return util.ok(i, s ? `Mode lent : ${s} s.` : 'Mode lent désactivé.');
 });
 
-module.exports = { name: 'moderation', commands, warn, addCase, modLog };
+module.exports = { name: 'moderation', commands, warn, addCase, modLog, botBans };

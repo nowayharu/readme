@@ -73,6 +73,7 @@ async function onMessage(client, message) {
 function voiceTick(client) {
   if (!L.enabled || !L.voiceXpPerMinute) return;
   for (const guild of client.guilds.cache.values()) {
+    if (process.env.GUILD_ID && guild.id !== process.env.GUILD_ID) continue;
     for (const ch of guild.channels.cache.filter((c) => c.isVoiceBased()).values()) {
       if (ch.id === guild.afkChannelId) continue;
       const humans = ch.members.filter((m) => !m.user.bot);
@@ -92,7 +93,7 @@ const rang = new SlashCommandBuilder().setName('rang').setDescription('Voir ton 
 
 async function execRang(i) {
   const user = i.options.getUser('membre') || i.user;
-  const p = profile(user.id);
+  const p = db.get().levels[user.id] || { xp: 0, messages: 0, voiceMinutes: 0 };
   const { level, current, needed } = levelFromXp(p.xp);
   const ranking = Object.entries(db.get().levels).sort((a, b) => b[1].xp - a[1].xp);
   const pos = ranking.findIndex(([id]) => id === user.id) + 1;

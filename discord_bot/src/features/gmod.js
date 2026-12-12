@@ -64,6 +64,7 @@ async function refreshPanel(client) {
 async function refreshStats(client) {
   if (!S.enabled) return;
   for (const guild of client.guilds.cache.values()) {
+    if (process.env.GUILD_ID && guild.id !== process.env.GUILD_ID) continue;
     const members = util.channel(guild, S.membersChannel);
     const name = util.fill(S.membersFormat, { count: guild.memberCount });
     if (members && members.name !== name) await members.setName(name).catch(() => {});

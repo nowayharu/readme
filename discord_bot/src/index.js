@@ -44,7 +44,8 @@ const guildId = process.env.GUILD_ID;
 for (const [name, list] of events) {
   client.on(name, async (...args) => {
     // Bot mono-serveur : on ignore les autres serveurs où il aurait été invité.
-    const g = args[0]?.guild || args[0]?.message?.guild;
+    const first = args[0]?.first?.() ?? args[0]; // messageDeleteBulk reçoit une Collection
+    const g = first?.guild || first?.message?.guild;
     if (guildId && g && g.id !== guildId) return;
     for (const { fn, feature } of list) {
       try { await fn(client, ...args); }
@@ -54,7 +55,7 @@ for (const [name, list] of events) {
 }
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (!interaction.inGuild()) return;
+  if (!interaction.inGuild() || (guildId && interaction.guildId !== guildId)) return;
   try {
     if (interaction.isChatInputCommand()) {
       const cmd = commands.get(interaction.commandName);

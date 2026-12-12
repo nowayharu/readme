@@ -4,6 +4,7 @@ const util = require('../lib/util');
 const db = require('../lib/db');
 
 const TV = util.config.tempVoice;
+const lockState = new Map(); // channelId -> état « Se connecter » avant verrouillage
 
 async function onVoice(client, before, after) {
   if (!TV.enabled) return;
@@ -15,6 +16,7 @@ async function onVoice(client, before, after) {
     const ch = guild.channels.cache.get(before.channelId);
     if (ch && ch.members.filter((m) => !m.user.bot).size === 0) {
       await ch.delete('Vocal temporaire vide').catch(() => {});
+      lockState.delete(before.channelId);
       delete store.tempVoices[before.channelId];
       db.save();
     }
@@ -67,11 +69,32 @@ async function execute(i) {
   const sub = i.options.getSubcommand();
   const target = i.options.getUser('membre');
   const lockTargets = [i.guild.roles.everyone, util.role(i.guild, 'membre'), util.role(i.guild, 'whitelist')].filter((r) => r && ch.permissionOverwrites.cache.has(r.id));
+  await i.deferReply({ flags: 64 });
   switch (sub) {
-    case 'nom': await ch.setName(i.options.getString('nom')); return util.ok(i, 'Renommé.');
+    case 'nom':
+      // Discord limite à 2 renommages / 10 min : on n'attend pas la fin pour répondre.
+      ch.setName(i.options.getString('nom')).catch(() => {});
+      return util.ok(i, 'Renommage demandé (2 maximum par 10 minutes, imposé par Discord).');
     case 'limite': await ch.setUserLimit(i.options.getInteger('places')); return util.ok(i, 'Limite mise à jour.');
-    case 'verrouiller': for (const r of lockTargets) await ch.permissionOverwrites.edit(r, { Connect: false }); return util.ok(i, '🔒 Salon verrouillé.');
-    case 'ouvrir': for (const r of lockTargets) await ch.permissionOverwrites.edit(r, { Connect: null }); return util.ok(i, '🔓 Salon ouvert.');
+    case 'verrouiller': {
+      if (lockState.has(ch.id)) return util.fail(i, 'Déjà verrouillé.');
+      // On garde l'état exact de « Se connecter » pour le restaurer à l'identique.
+      const saved = {};
+      for (const r of lockTargets) {
+        const ow = ch.permissionOverwrites.cache.get(r.id);
+        saved[r.id] = ow.allow.has(PermissionFlagsBits.Connect) ? true : ow.deny.has(PermissionFlagsBits.Connect) ? false : null;
+        await ch.permissionOverwrites.edit(r, { Connect: false });
+      }
+      lockState.set(ch.id, saved);
+      return util.ok(i, '🔒 Salon verrouillé.');
+    }
+    case 'ouvrir': {
+      const saved = lockState.get(ch.id);
+      if (!saved) return util.fail(i, 'Le salon n\'est pas verrouillé.');
+      for (const [id, v] of Object.entries(saved)) await ch.permissionOverwrites.edit(id, { Connect: v });
+      lockState.delete(ch.id);
+      return util.ok(i, '🔓 Salon ouvert.');
+    }
     case 'autoriser': await ch.permissionOverwrites.edit(target.id, { Connect: true, ViewChannel: true }); return util.ok(i, `${target} peut entrer.`);
     case 'expulser': {
       if (target.id === i.user.id) return util.fail(i, 'Tu ne peux pas t\'expulser toi-même.');
@@ -80,13 +103,15 @@ async function execute(i) {
       if (m) await m.voice.disconnect().catch(() => {});
       return util.ok(i, `${target} est expulsé de ton salon.`);
     }
-    case 'transferer':
+    case 'transferer': {
       if (!ch.members.has(target.id)) return util.fail(i, 'La personne doit être dans le salon.');
+      const previousOwner = store.tempVoices[ch.id];
       store.tempVoices[ch.id] = target.id;
       db.save();
-      await ch.permissionOverwrites.edit(target.id, { ManageChannels: true, MoveMembers: true, MuteMembers: true });
-      await ch.permissionOverwrites.delete(i.user.id).catch(() => {});
+      await ch.permissionOverwrites.edit(target.id, { ManageChannels: true, MoveMembers: true, MuteMembers: true, Connect: true, ViewChannel: true });
+      if (previousOwner !== target.id) await ch.permissionOverwrites.delete(previousOwner).catch(() => {});
       return util.ok(i, `${target} est maintenant propriétaire du salon.`);
+    }
     default: return null;
   }
 }

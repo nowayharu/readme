@@ -40,7 +40,8 @@ class FakeApi {
   }
 
   async handle(method, route, opts = {}) {
-    const body = opts.body;
+    // Comme sur le réseau : le corps est sérialisé en JSON (les BitField deviennent des chaînes).
+    const body = opts.body === undefined ? undefined : JSON.parse(JSON.stringify(opts.body));
     this.calls.push({ method, route, body });
     const g = this.guildId;
     let m;
@@ -82,6 +83,17 @@ class FakeApi {
         if (p.parent_id !== undefined) c.parent_id = p.parent_id;
       }
       return undefined;
+    }
+    if ((m = route.match(/^\/channels\/(\d+)\/permissions\/(\d+)$/))) {
+      const c = this.channels.get(m[1]);
+      c.permission_overwrites = c.permission_overwrites.filter((o) => o.id !== m[2]);
+      if (method === 'put') c.permission_overwrites.push({ id: m[2], type: body.type, allow: String(body.allow), deny: String(body.deny) });
+      // Discord renverrait CHANNEL_UPDATE par la passerelle
+      this.client.actions.ChannelUpdate.handle({ ...c, permission_overwrites: c.permission_overwrites.map((o) => ({ ...o })) });
+      return undefined;
+    }
+    if ((m = route.match(/^\/channels\/(\d+)\/messages$/)) && method === 'post') {
+      return { id: snowflake(), channel_id: m[1], content: body.content || '', author: this.botMember.user, embeds: body.embeds || [], attachments: [], timestamp: new Date().toISOString(), type: 0, mentions: [], mention_roles: [], pinned: false, tts: false, mention_everyone: false };
     }
     if ((m = route.match(/^\/channels\/(\d+)$/))) {
       const c = this.channels.get(m[1]);
