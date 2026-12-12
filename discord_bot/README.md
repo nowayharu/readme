@@ -77,6 +77,8 @@ Tu peux relancer `/setup appliquer` et `/setup panneaux` autant de fois que tu v
 
 Tout se règle dans **deux fichiers**, sans toucher au code. Après une modification : `npm run check`, puis redémarrer le bot.
 
+💡 Ouvre **`apercu-serveur.html`** dans ton navigateur pour voir la structure avant de l'appliquer : liste des salons, des rôles, et qui voit quoi (menu « Voir le serveur en tant que »). Régénère-la avec `npm run apercu` après chaque modification.
+
 ### `config/structure.json` : salons, rôles, permissions
 
 - `roles` : du plus haut au plus bas. `key` est l'identifiant fixe utilisé par le bot ; `name` est le nom affiché, modifiable librement.
@@ -143,6 +145,7 @@ Qui voit quelle commande dans Discord se règle aussi dans *Paramètres du serve
 ## 9. Développement
 
 ```bash
+npm run apercu  # génère apercu-serveur.html : salons et rôles, « voir en tant que » nouvel arrivant / citoyen / staff…
 npm test        # 17 tests : moteur de structure sur un faux Discord, requête GMod, limites Discord des panneaux…
 npm run check   # cohérence config.json ↔ structure.json
 ```
